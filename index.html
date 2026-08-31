@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber RBT - Memory Card Game</title>
+  <style>
+    :root {
+      --primary: #ff6600;
+      --primary-glow: #ff8533;
+      --bg-dark: #0d0e15;
+      --card-bg: #161925;
+      --text-color: #ffffff;
+      --accent-blue: #00f0ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Orbitron', 'Segoe UI', sans-serif; }
+    
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(255, 102, 0, 0.15) 0%, transparent 80%),
+        linear-gradient(rgba(255, 102, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 102, 0, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 30px 30px, 30px 30px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 25px rgba(255, 102, 0, 0.4);
+      border-radius: 16px;
+      padding: 25px;
+      width: 100%;
+      max-width: 750px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Visual Header & Logo */
+    .header-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 102, 0, 0.3);
+      padding-bottom: 12px;
+    }
+    .school-logo { width: 60px; height: auto; filter: drop-shadow(0 0 5px var(--primary)); }
+    .header-title h2 { color: var(--primary); font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
+    .header-title h4 { color: var(--accent-blue); font-size: 12px; letter-spacing: 2px; }
+
+    /* Character Robot Accent */
+    .robot-mascot {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 10px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    h1 { color: #fff; text-shadow: 0 0 10px var(--primary); font-size: 22px; margin-bottom: 5px; }
+    p.subtitle { font-size: 13px; color: #aaa; margin-bottom: 20px; }
+
+    /* Form Inputs */
+    .input-group { margin-bottom: 15px; text-align: left; }
+    label { display: block; color: var(--primary); font-size: 12px; margin-bottom: 5px; text-transform: uppercase; }
+    input {
+      width: 100%;
+      padding: 12px;
+      background: #090a0f;
+      border: 1px solid var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+    input:focus { box-shadow: 0 0 10px var(--primary); }
+
+    /* Buttons */
+    .btn-cyber {
+      background: linear-gradient(45deg, #ff6600, #ff3300);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 0 15px rgba(255, 102, 0, 0.5);
+      transition: all 0.3s ease;
+    }
+    .btn-cyber:hover { transform: scale(1.02); box-shadow: 0 0 25px rgba(255, 102, 0, 0.8); }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #090a0f;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-blue);
+      margin-bottom: 15px;
+      font-size: 14px;
+      color: var(--accent-blue);
+    }
+
+    /* Grid Memori Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      perspective: 1000px;
+    }
+    .card {
+      height: 110px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+    }
+    .card-front {
+      background: #090a0f;
+      border: 2px solid var(--primary);
+      box-shadow: inset 0 0 10px rgba(255, 102, 0, 0.3);
+    }
+    .card-back {
+      background: #ffffff;
+      color: #000;
+      transform: rotateY(180deg);
+      border: 2px solid var(--accent-blue);
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .card-img { max-width: 90%; max-height: 80px; object-fit: contain; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header Utama (Panitia & Logo Sekolah) -->
+    <div class="header-box">
+      <!-- Menggunakan logo sekolah SK Taman Molek -->
+      <img src="logo.png" alt="Logo SK Taman Molek" class="school-logo" onerror="this.src='https://via.placeholder.com/60?text=LOGO'">
+      <div class="header-title">
+        <h2>PANITIA RBT SK TAMAN MOLEK</h2>
+        <h4>CYBER MEMORY MODULE</h4>
+      </div>
+    </div>
+
+    <!-- MASKOT ROBOT FUTURISTIK (SVG) -->
+    <svg class="robot-mascot" viewBox="0 0 100 100">
+      <rect x="25" y="25" width="50" height="40" rx="10" fill="#161925" stroke="#ff6600" stroke-width="3"/>
+      <circle cx="40" cy="40" r="6" fill="#00f0ff"/>
+      <circle cx="60" cy="40" r="6" fill="#00f0ff"/>
+      <path d="M 40 55 Q 50 62 60 55" stroke="#ff6600" stroke-width="3" fill="none"/>
+      <line x1="50" y1="25" x2="50" y2="10" stroke="#ff6600" stroke-width="3"/>
+      <circle cx="50" cy="8" r="4" fill="#ff6600"/>
+    </svg>
+
+    <!-- PAPARAN 1: PENDAFTARAN PEMAIN -->
+    <div id="setup-screen">
+      <h1>SIMBOL KESELAMATAN RBT TAHUN 4</h1>
+      <p class="subtitle">Sila masukkan maklumat anda untuk memulakan misi memori.</p>
+      
+      <div class="input-group">
+        <label>NAMA PEMAIN</label>
+        <input type="text" id="nama" placeholder="Masukkan Nama Penuh" required>
+      </div>
+      <div class="input-group">
+        <label>KELAS</label>
+        <input type="text" id="kelas" placeholder="Contoh: 4 Cemerlang" required>
+      </div>
+      <button class="btn-cyber" onclick="startGame()">MULA PERMAINAN</button>
+    </div>
+
+    <!-- PAPARAN 2: PAPARAN GAME -->
+    <div id="game-screen" class="hidden">
+      <div class="stats-bar">
+        <span>PEMAIN: <strong id="display-nama" style="color:#fff;">-</strong></span>
+        <span>MASA (SKOR): <strong id="timer" style="color:#fff;">0</strong>s</span>
+      </div>
+      <div class="grid" id="board"></div>
+    </div>
+
+    <!-- PAPARAN 3: TAMAT PERMAINAN -->
+    <div id="end-screen" class="hidden">
+      <h1 style="color: var(--accent-blue);">MISI SELESAI!</h1>
+      <p class="subtitle">Skor Masa Anda Telah Direkodkan</p>
+      <h2 style="font-size: 32px; color: var(--primary); margin: 15px 0;"><span id="final-time">0</span> SAAT</h2>
+      <p id="status-msg" style="color: #aaa; font-size: 13px; margin-bottom: 20px;">Menghantar rekod ke sistem...</p>
+      <button class="btn-cyber" onclick="location.reload()">MAIN SEMULA</button>
+    </div>
+  </div>
+
+  <script>
+    // MASUKKAN URL GOOGLE APPS SCRIPT ANDA DI SINI
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMJAH-EbPnaP2kntsZe6YThTLJo_hhaTCTRe68z1vcamQLajvoNa9gC-DeEL99HJv5Qg/exec”;
+
+    // Data 7 Simbol Keselamatan Lengkap daripada Muat Naik
+    const masterItems = [
+      { id: "pemadam", img: "Pemadam.png", text: "Alat pemadam api" },
+      { id: "keluar", img: "Keluar.png", text: "Laluan keluar kecemasan" },
+      { id: "kebersihan", img: "Kebersihan.png", text: "Sentiasa menjaga kebersihan" },
+      { id: "rokok", img: "Rokok.png", text: "Kawasan larangan merokok" },
+      { id: "terbakar", img: "Terbakar.png", text: "Bahan mudah terbakar" },
+      { id: "kumpul", img: "Kumpul.png", text: "Kawasan berkumpul kecemasan" },
+      { id: "licin", img: "Licin.png", text: "Lantai licin" }
+    ];
+
+    let playerName = "", playerClass = "";
+    let firstCard = null, secondCard = null;
+    let lockBoard = false;
+    let timerInterval, seconds = 0, matches = 0;
+    const TOTAL_MATCHES = 6; // Menggunakan 6 kad rawak seperti diminta
+
+    // --- ENJIN BUNYI FUTURISTIK (Web Audio API Synthesizer) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playFuturisticSound(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'flip') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } 
+      else if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // Note C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // Note E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // Note G5
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } 
+      else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.2);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } 
+      else if (type === 'win') {
+        // Melodi Futuristik Kejayaan
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.type = 'square';
+          o.frequency.setValueAtTime(freq, now + idx * 0.12);
+          g.gain.setValueAtTime(0.2, now + idx * 0.12);
+          g.gain.linearRampToValueAtTime(0.01, now + idx * 0.12 + 0.15);
+          o.start(now + idx * 0.12);
+          o.stop(now + idx * 0.12 + 0.15);
+        });
+      }
+    }
+
+    // --- LOGIK PERMAINAN ---
+    function startGame() {
+      playerName = document.getElementById('nama').value.trim();
+      playerClass = document.getElementById('kelas').value.trim();
+
+      if (!playerName || !playerClass) {
+        alert("Sila masukkan Nama dan Kelas!");
+        return;
+      }
+
+      document.getElementById('display-nama').innerText = playerName;
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      initBoard();
+      startTimer();
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        seconds++;
+        document.getElementById('timer').innerText = seconds;
+      }, 1000);
+    }
+
+    function initBoard() {
+      const board = document.getElementById('board');
+      
+      // Rawakkan dan pilih 6 item daripada 7 item utama
+      const shuffledMaster = [...masterItems].sort(() => 0.5 - Math.random());
+      const selectedItems = shuffledMaster.slice(0, TOTAL_MATCHES);
+
+      let deck = [];
+      selectedItems.forEach(item => {
+        deck.push({ id: item.id, content: `<img src="${item.img}" class="card-img" alt="Simbol">` });
+        deck.push({ id: item.id, content: item.text });
+      });
+
+      // Rawakkan kad di atas papan permainan
+      deck.sort(() => 0.5 - Math.random());
+
+      board.innerHTML = '';
+      deck.forEach(data => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.id = data.id;
+
+        card.innerHTML = `
+          <div class="card-face card-front">
+            <svg width="35" height="35" viewBox="0 0 100 100">
+              <polygon points="50,15 90,85 10,85" fill="none" stroke="#ff6600" stroke-width="6"/>
+              <circle cx="50" cy="55" r="8" fill="#00f0ff"/>
+            </svg>
+          </div>
+          <div class="card-face card-back">${data.content}</div>
+        `;
+
+        card.addEventListener('click', flipCard);
+        board.appendChild(card);
+      });
+    }
+
+    function flipCard() {
+      if (lockBoard || this === firstCard) return;
+
+      playFuturisticSound('flip');
+      this.classList.add('flipped');
+
+      if (!firstCard) {
+        firstCard = this;
+        return;
+      }
+
+      secondCard = this;
+      checkForMatch();
+    }
+
+    function checkForMatch() {
+      let isMatch = firstCard.dataset.id === secondCard.dataset.id;
+      isMatch ? disableCards() : unflipCards();
+    }
+
+    function disableCards() {
+      playFuturisticSound('correct');
+      firstCard.removeEventListener('click', flipCard);
+      secondCard.removeEventListener('click', flipCard);
+      resetBoard();
+      matches++;
+
+      if (matches === TOTAL_MATCHES) {
+        clearInterval(timerInterval);
+        endGame();
+      }
+    }
+
+    function unflipCards() {
+      lockBoard = true;
+      playFuturisticSound('wrong');
+      setTimeout(() => {
+        firstCard.classList.remove('flipped');
+        secondCard.classList.remove('flipped');
+        resetBoard();
+      }, 1000);
+    }
+
+    function resetBoard() {
+      [firstCard, secondCard] = [null, null];
+      lockBoard = false;
+    }
+
+    function endGame() {
+      playFuturisticSound('win');
+      setTimeout(() => {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+        document.getElementById('final-time').innerText = seconds;
+
+        sendDataToGoogleSheets();
+      }, 600);
+    }
+
+    // --- INTEGRASI GOOGLE SHEETS ---
+    function sendDataToGoogleSheets() {
+      if (SCRIPT_URL.includes("MASUKKAN_URL")) {
+        document.getElementById('status-msg').innerText = "Status: URL Google Apps Script belum dilaraskan.";
+        return;
+      }
+
+      // Format Tarikh & Masa (Timestamps)
+      const now = new Date();
+      const timestamp = now.toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+
+      const payload = {
+        NAMA: playerName,
+        KELAS: playerClass,
+        SKOR: seconds,
+        Timestamps: timestamp
+      };
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        document.getElementById('status-msg').innerText = "Rekod skor berjaya disimpan ke Google Sheets!";
+      })
+      .catch(err => {
+        document.getElementById('status-msg').innerText = "Ralat semasa penghantaran rekod.";
+        console.error(err);
+      });
+    }
+  </script>
+</body>
+</html>
